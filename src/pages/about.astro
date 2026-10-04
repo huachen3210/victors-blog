@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About — Victor's blog" description="About Victor, his background, ideas, and projects.">
+  <article class="max-w-2xl mx-auto prose prose-zinc dark:prose-invert">
+    <h1 class="text-3xl font-extrabold tracking-tight">About Me</h1>
+
+    <p class="lead text-lg text-zinc-600 dark:text-zinc-400">
+      Hello! I'm <strong>Victor</strong>. I write software, explore ideas at the intersection of systems and artificial intelligence, and document my learnings here.
+    </p>
+
+    <hr class="my-8 border-zinc-200 dark:border-zinc-800" />
+
+    <h2>What is this site?</h2>
+    <p>
+      This site is my personal public notebook and blog. It is designed to capture two styles of writing:
+    </p>
+    <ul>
+      <li>
+        <strong>💡 Ideas:</strong> Fast, unpolished thoughts, sparks of curiosity, reading notes, and architectural patterns.
+      </li>
+      <li>
+        <strong>📝 Articles:</strong> Longer, structured essays and walkthroughs that dive deep into engineering and technology.
+      </li>
+    </ul>
+
+    <h2>Tech Stack</h2>
+    <p>
+      This site is intentionally built with simplicity, speed, and long-term durability in mind:
+    </p>
+    <ul>
+      <li><strong>Astro 5:</strong> Static site generation with zero unnecessary client-side JavaScript.</li>
+      <li><strong>Markdown / Frontmatter:</strong> All content is stored as local text files that can be edited in any editor.</li>
+      <li><strong>Tailwind CSS:</strong> Minimalist typography and dark mode support.</li>
+    </ul>
+
+    <h2>Get in Touch</h2>
+    <p>
+      You can connect with me or check out my work across the web:
+    </p>
+    <div class="not-prose flex flex-wrap gap-3 mt-4 text-sm font-medium">
+      <a
+        href="https://github.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+      >
+        <span>GitHub</span>
+        <span class="text-xs text-zinc-400">↗</span>
+      </a>
+      <a
+        href="https://x.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+      >
+        <span>X / Twitter</span>
+        <span class="text-xs text-zinc-400">↗</span>
+      </a>
+      <a
+        href="mailto:contact@example.com"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+      >
+        <span>Email</span>
+        <span class="text-xs text-zinc-400">↗</span>
+      </a>
+    </div>
+  </article>
+</BaseLayout>

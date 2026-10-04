@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-color: #fafafa;
+    --text-color: #18181b;
+    --border-color: #e4e4e7;
+    --muted-color: #71717a;
+    --card-bg: #ffffff;
+    --card-hover: #f4f4f5;
+    --accent: #2563eb;
+  }
+
+  .dark {
+    --bg-color: #09090b;
+    --text-color: #f4f4f5;
+    --border-color: #27272a;
+    --muted-color: #a1a1aa;
+    --card-bg: #121215;
+    --card-hover: #18181b;
+    --accent: #60a5fa;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 150, 150, 0.5);
+}

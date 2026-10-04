@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts', ({ data }) => {
+    return import.meta.env.PROD ? !data.draft : true;
+  });
+
+  const uniqueTags = [...new Set(allPosts.flatMap((post) => post.data.tags || []))];
+
+  return uniqueTags.map((tag) => {
+    const filteredPosts = allPosts
+      .filter((post) => post.data.tags && post.data.tags.includes(tag))
+      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+    return {
+      params: { tag },
+      props: { posts: filteredPosts },
+    };
+  });
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag} — Victor's blog`} description={`Posts tagged with #${tag}`}>
+  <div class="mb-8">
+    <a
+      href="/"
+      class="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors group"
+    >
+      <span class="group-hover:-translate-x-0.5 transition-transform">←</span>
+      <span>Back to timeline</span>
+    </a>
+  </div>
+
+  <header class="mb-10 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400">Tag</span>
+    </div>
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mt-1">
+      #{tag}
+    </h1>
+    <p class="mt-2 text-sm text-zinc-500">
+      {posts.length} {posts.length === 1 ? 'entry' : 'entries'} found with this tag
+    </p>
+  </header>
+
+  <div class="space-y-2">
+    {posts.map((post) => (
+      <PostCard
+        id={post.id}
+        title={post.data.title}
+        description={post.data.description}
+        pubDate={post.data.pubDate}
+        type={post.data.type}
+        tags={post.data.tags}
+      />
+    ))}
+  </div>
+</BaseLayout>

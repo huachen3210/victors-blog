@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('posts', ({ data }) => {
+  return import.meta.env.PROD ? !data.draft : true;
+});
+
+// Sort chronologically descending (newest first)
+allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// Group posts by year
+const postsByYear = allPosts.reduce((acc, post) => {
+  const year = post.data.pubDate.getFullYear().toString();
+  if (!acc[year]) {
+    acc[year] = [];
+  }
+  acc[year].push(post);
+  return acc;
+}, {} as Record<string, typeof allPosts>);
+
+const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
+
+const totalArticles = allPosts.filter(p => p.data.type === 'blog').length;
+const totalIdeas = allPosts.filter(p => p.data.type === 'idea').length;
+---
+
+<BaseLayout title="Victor's blog — Ideas & Articles">
+  <!-- Bio / Introduction -->
+  <section class="mb-12">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50">
+          Hi, I'm Victor.
+        </h1>
+        <p class="mt-3 text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
+          Welcome to my digital corner. This is where I document thoughts in progress, quick ideas, and deeper technical articles in chronological order.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Stats & Status -->
+    <div class="mt-6 flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400 border-y border-zinc-100 dark:border-zinc-800/80 py-3">
+      <div class="flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Always learning & writing</span>
+      </div>
+      <span class="text-zinc-300 dark:text-zinc-700">•</span>
+      <div>
+        <span>{allPosts.length} total entries</span>
+        <span class="text-zinc-400">({totalArticles} articles, {totalIdeas} ideas)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feed Header with Filter Controls -->
+  <section>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-2 border-b border-zinc-200 dark:border-zinc-800">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Chronological Timeline
+      </h2>
+
+      <!-- Filter Buttons -->
+      <div id="filter-buttons" class="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg text-xs font-medium">
+        <button
+          data-filter="all"
+          class="filter-btn active px-3 py-1 rounded-md text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-800 shadow-sm transition-all"
+        >
+          All ({allPosts.length})
+        </button>
+        <button
+          data-filter="blog"
+          class="filter-btn px-3 py-1 rounded-md text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition-all"
+        >
+          📝 Articles ({totalArticles})
+        </button>
+        <button
+          data-filter="idea"
+          class="filter-btn px-3 py-1 rounded-md text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition-all"
+        >
+          💡 Ideas ({totalIdeas})
+        </button>
+      </div>
+    </div>
+
+    <!-- Posts Grouped by Year -->
+    <div id="posts-container" class="space-y-12">
+      {years.map((year) => (
+        <div class="year-group" data-year={year}>
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-sm font-mono font-bold text-zinc-400 dark:text-zinc-600">
+              {year}
+            </span>
+            <div class="flex-1 h-px bg-zinc-100 dark:bg-zinc-800/80"></div>
+          </div>
+
+          <div class="space-y-2">
+            {postsByYear[year].map((post) => (
+              <div class="post-item" data-type={post.data.type}>
+                <PostCard
+                  id={post.id}
+                  title={post.data.title}
+                  description={post.data.description}
+                  pubDate={post.data.pubDate}
+                  type={post.data.type}
+                  tags={post.data.tags}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <!-- Empty state placeholder -->
+      <div id="empty-state" class="hidden text-center py-16">
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">No entries match this filter.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function setupFeedFilters() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const items = document.querySelectorAll<HTMLElement>('.post-item');
+    const yearGroups = document.querySelectorAll<HTMLElement>('.year-group');
+    const emptyState = document.getElementById('empty-state');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+
+        // Update button states
+        buttons.forEach((b) => {
+          b.classList.remove('active', 'bg-white', 'dark:bg-zinc-800', 'shadow-sm', 'text-zinc-900', 'dark:text-zinc-100');
+          b.classList.add('text-zinc-600', 'dark:text-zinc-400');
+        });
+        btn.classList.add('active', 'bg-white', 'dark:bg-zinc-800', 'shadow-sm', 'text-zinc-900', 'dark:text-zinc-100');
+        btn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+
+        let visibleCount = 0;
+
+        items.forEach((item) => {
+          const type = item.getAttribute('data-type');
+          if (filter === 'all' || type === filter) {
+            item.style.display = 'block';
+            visibleCount++;
+          } else {
+            item.style.display = 'none';
+          }
+        });
+
+        // Hide year headers if no posts visible in that year
+        yearGroups.forEach((group) => {
+          const hasVisiblePosts = Array.from(group.querySelectorAll<HTMLElement>('.post-item')).some(
+            (el) => el.style.display !== 'none'
+          );
+          group.style.display = hasVisiblePosts ? 'block' : 'none';
+        });
+
+        if (emptyState) {
+          emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+      });
+    });
+  }
+
+  setupFeedFilters();
+  document.addEventListener('astro:page-load', setupFeedFilters);
+</script>
